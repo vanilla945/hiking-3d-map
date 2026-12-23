@@ -142,7 +142,7 @@ node "$SK/scripts/smoke_test.mjs" --url http://127.0.0.1:5173 --out /tmp/hiking3
 
 ## 5. 导出微信成片
 
-分镜脚本、配乐与打包脚本见 [`examples/wushan-film/`](../examples/wushan-film/)（在项目根目录执行）：
+分镜脚本、配乐与打包脚本见 [`examples/wushan-film/`](../examples/wushan-film/)（在项目根目录执行），成片画面可先看仓库 README 顶部的截图（第 43 秒：崖下长江与“大江行船”明信片）：
 
 ```bash
 bash scripts/record/build_wx_film.sh   # 录屏 → 计算时长 → 合成配乐 → ffmpeg 一次成片
