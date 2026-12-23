@@ -1,0 +1,29 @@
+{
+ "title": "漆树堂 · 秋日山行",
+ "kicker": "TRAIL DIARY · 2025 AUTUMN",
+ "place": "重庆",
+ "date": "2025.10.04",
+ "subtitle": "重庆 · 2025.10.04 · 山野环线 18.73 km",
+ "season": "autumn",
+ "gateText": "漆树堂",
+ "startLabel": "漆树堂 · 起点",
+ "plaqueTitle": "漆树堂 · 秋日山行",
+ "plaqueSub": "2025.10.04  ·  18.73 KM  ·  9H04M",
+ "character": {
+  "pants": "#ebe2cf", "pantsShade": "#ddd3bd", "cuff": "#f6f0e2", "pocket": "#d2c7b0",
+  "jacket": "#273548", "jacketLight": "#33455e", "jacketDark": "#1a2433",
+  "hair": "#241d1e", "hairHi": "#382c2c", "skin": "#f1c39b", "skinShade": "#dfa980",
+  "boot": "#25262b", "sole": "#4a4b51", "pack": "#ee5f31", "packLight": "#fa8048",
+  "packPocket": "#343a43", "packPanel": "#7f8a93", "strap": "#252a32"
+ },
+ "landmarks": [
+  {"kind": "summit", "media": "p8", "dx": 0.145, "dz": 0.075, "stele": "金色朝阳", "column": "为祖国庆生", "columnTop": "重庆", "flags": "cn", "label": "金色朝阳 · 2087 m", "main": true, "labelH": 0.27},
+  {"kind": "vista", "media": "p3", "dx": -0.10, "dz": 0.015, "label": "云下观景台"},
+  {"kind": "bench", "media": "p9", "dx": 0.075, "dz": 0.015, "label": "溪边木栈台"},
+  {"kind": "cows", "media": "p10", "dx": 0, "dz": 0, "label": "松坡牛群"},
+  {"kind": "limestone", "media": "p11", "dx": 0.10, "dz": 0.05, "label": "石灰岩阵"}
+ ],
+ "zones": [{"media": "p5", "r": 0.22, "meadow": 0.1, "rock": 0.32}],
+ "rockClusters": [{"media": "p5", "count": 26, "spread": 0.35}],
+ "palms": []
+}

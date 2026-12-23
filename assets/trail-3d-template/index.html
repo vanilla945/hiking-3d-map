@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#10171d" />
+    <title>3D 徒步旅行地图</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f3c26b'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='serif' fill='%23231a0e'%3E%E6%BC%86%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+      <div class="vignette"></div>
+      <div class="grain"></div>
+
+      <svg id="flyline" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="flyGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffe9b8" />
+            <stop offset="0.55" stop-color="#ffd07a" />
+            <stop offset="1" stop-color="#ffb24d" />
+          </linearGradient>
+          <radialGradient id="dotGrad">
+            <stop offset="0" stop-color="#fffdf5" />
+            <stop offset="0.35" stop-color="#ffe1a0" />
+            <stop offset="1" stop-color="#ffb24d" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path id="flyPathGlow" />
+        <path id="flyPath" />
+        <circle id="flyDotHalo" r="12" fill="url(#dotGrad)" />
+        <circle id="flyDot" r="3.2" fill="#fff8e8" />
+      </svg>
+
+      <header class="title-card glass">
+        <div class="eyebrow"><span class="ey-dot"></span><span id="siteKicker">TRAIL DIARY</span></div>
+        <h1 id="siteTitle">山野徒步</h1>
+        <p id="siteSubtitle"></p>
+        <p class="hint-line" id="hintLine">拖拽旋转 · 滚轮缩放 · 点击光点看照片</p>
+      </header>
+
+      <section class="stats glass" aria-label="运动统计">
+        <div class="stat"><b id="statDist">—</b><span>全程距离</span></div>
+        <div class="stat"><b id="statTime">—</b><span>徒步用时</span></div>
+        <div class="stat"><b id="statClimb">—</b><span>累计爬升</span></div>
+        <div class="stat"><b id="statMax">—</b><span>最高海拔</span></div>
+      </section>
+
+      <nav class="viewbar glass" aria-label="视角切换">
+        <div class="view-seg" id="viewSeg">
+          <button data-view="overview" class="on">总览</button>
+          <button data-view="follow">跟随</button>
+          <button data-view="summit">山顶</button>
+          <button data-view="valley">溪谷</button>
+        </div>
+        <span class="vsep"></span>
+        <button id="paceToggle" class="pace-toggle" aria-pressed="false"><i></i>步速分段</button>
+      </nav>
+
+      <div id="mapLabels" class="map-labels" aria-hidden="true"></div>
+      <div id="stopBadges" class="stop-badges"></div>
+
+      <div class="compass glass" title="指北针" id="compass">
+        <span class="c-n">N</span>
+        <div class="c-needle" id="compassNeedle"></div>
+        <button class="c-reset" id="compassReset" aria-label="回正北"></button>
+      </div>
+
+      <aside id="pacePanel" class="pace-panel glass" aria-label="步速分段统计">
+        <button class="panel-close" id="paceClose" aria-label="关闭步速面板">×</button>
+        <div class="p-eyebrow">PACE ANALYSIS</div>
+        <h2>步速分段</h2>
+        <p class="p-sub">按实际移动速度划分四档，停留包含长休与短歇。</p>
+        <div class="pace-bar" id="paceBar"></div>
+        <div class="pace-rows" id="paceRows"></div>
+        <div class="p-divider"></div>
+        <div class="p-head"><h3>最长停留</h3><span>TOP 5</span></div>
+        <div class="stop-list" id="stopList"></div>
+        <p class="p-foot">点击任一段停留，回放将跳转到该时刻。</p>
+      </aside>
+
+      <section class="dock glass" id="dock" aria-label="路线回放">
+        <button id="playBtn" class="play-btn" aria-label="开始回放" title="路线回放 / 暂停（空格）">
+          <svg class="ic-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
+          <svg class="ic-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
+        </button>
+        <div class="dock-main">
+          <div class="dock-meta">
+            <span class="clock" id="clockNow">09:07</span>
+            <span class="pace-chip" id="paceChip"><i></i><em>停留</em></span>
+            <span class="readout" id="readout">0.00 km · 1238 m</span>
+            <span class="dock-end" id="clockTotal">18:11</span>
+          </div>
+          <div class="timeline-wrap">
+            <div class="timeline-track" id="timelineTrack"></div>
+            <div class="timeline-stops" id="timelineStops"></div>
+            <div class="timeline-ticks" id="timelineTicks"></div>
+            <input type="range" id="timeline" min="0" max="1000" value="0" step="1" aria-label="回放进度" />
+          </div>
+        </div>
+        <div class="speed-group" id="speedGroup" aria-label="回放速度">
+          <button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+        </div>
+      </section>
+
+      <section class="gallery" id="gallery" aria-label="沿途影像画廊">
+        <button class="g-toggle" id="galleryToggle" aria-expanded="true">
+          <span class="g-title">沿途影像 <small id="galleryCount"></small></span>
+          <span class="g-hint">拖拽浏览 · 悬停视频预览</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="g-viewport" id="galleryViewport">
+          <div class="g-track" id="galleryTrack"></div>
+        </div>
+      </section>
+
+      <article id="postcard" class="postcard" aria-live="polite">
+        <div class="pc-media" id="pcMedia"></div>
+        <button class="pc-close" id="pcClose" aria-label="关闭明信片">×</button>
+        <div class="pc-caption"><h3 id="pcTitle"></h3><span id="pcTime"></span></div>
+      </article>
+
+      <div id="lightbox" class="lightbox" aria-hidden="true">
+        <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+        <div class="lb-stage" id="lbStage"></div>
+        <div class="lb-cap"><span id="lbTitle"></span><span id="lbTime"></span></div>
+      </div>
+
+      <div id="loader" class="loader">
+        <div class="ld-inner">
+          <div class="ld-mark">漆</div>
+          <div class="ld-title" id="loaderTitle">3D 徒步旅行地图</div>
+          <div class="ld-sub" id="ldSub">正在铺开山脊、溪谷与沿途记忆…</div>
+          <div class="ld-bar"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
